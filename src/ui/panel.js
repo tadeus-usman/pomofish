@@ -43,14 +43,20 @@
     document.querySelectorAll("#about .keys").forEach((e) => { e.hidden = !!st.touch; });
   }
 
-  // control bar: visible on touch (always when waiting) and whenever there was recent input
+  // control bar: visible on touch (always when waiting) and whenever there was recent input.
+  // On desktop every button also shows its key, so the bar doubles as the key legend.
+  const KEYS = { bPrimary: "space", bReset: "r", bSkip: "s", bFont: "t", bAbout: "a", bFull: "f", bExit: "esc esc" };
   function syncBar(b) {
     const key = JSON.stringify(b);
     if (key === lastBar) return;
     lastBar = key;
     $("bar").classList.toggle("show", b.show);
-    $("bPrimary").textContent = b.primary;
-    $("bExit").textContent = b.exit;
+    const labels = { bPrimary: b.primary, bReset: "reset", bSkip: "skip", bFont: "font", bAbout: "about", bFull: "full", bExit: b.exit };
+    for (const id in labels) {
+      const el = $(id);
+      el.textContent = labels[id];                                  // fixed strings only
+      if (b.keys && !(id === "bExit" && b.exit === "sure?")) { const k = document.createElement("span"); k.className = "k"; k.textContent = KEYS[id]; el.appendChild(k); }
+    }
     $("bReset").hidden = $("bSkip").hidden = b.done;
   }
 

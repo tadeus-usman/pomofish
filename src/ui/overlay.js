@@ -98,8 +98,7 @@
       } else if (s.status === "paused") lines.push([touch ? "tap [ resume ]" : "press SPACE to resume", accent, 0.5 + 0.5 * pulse]);
     }
     for (const [t, col, kk] of lines) { text(S, r, left, t, col, kk); r += 1; }
-    if (ui.hint && !touch) textCentered(S, S.rows - 3, "space: start/pause   r: reset   s: skip   t: font   e: eco fps   a: about   esc esc: setup   f: fullscreen", GREY, 0.6 * ui.hint);
-    if (ui.leaving) textCentered(S, S.rows - 5, touch ? "tap [ sure? ] to leave the session" : "press ESC again to leave the session", WHITE, 0.9);
+    if (ui.leaving) textCentered(S, S.rows - 8, touch ? "tap [ sure? ] to leave the session" : "press ESC again to leave the session", WHITE, 0.9);
   }
 
   Aq.overlay = { MENU, drawRun };

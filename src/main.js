@@ -124,15 +124,15 @@
     Aq.render.dim(dim);
     const idle = (wall - lastInput) / 1000;
     if (mode === "run") Aq.overlay.drawRun(Aq.R, { touch, drift: drift(wall), font: settings.font, snap, now: wall,
-      hint: snap.status !== "running" ? 1 : Math.max(0, Math.min(1, 6 - idle)), leaving: wall - escAt < 2000 });
+      leaving: wall - escAt < 2000 });
     document.body.style.cursor = idle > 3 && mode === "run" && !aboutOpen ? "none" : "";
 
     // control bar: always while waiting on touch, otherwise only after recent input
     if (mode === "run" && !aboutOpen) {
       const waiting = snap.status !== "running";
-      Aq.panel.syncBar({ show: idle < 4 || (touch && waiting), done: snap.phase === "done", exit: wall - escAt < 2000 ? "sure?" : "exit",
+      Aq.panel.syncBar({ keys: !touch, show: idle < 4 || (touch && waiting), done: snap.phase === "done", exit: wall - escAt < 2000 ? "sure?" : "exit",
         primary: snap.phase === "done" ? "again" : snap.status === "running" ? "pause" : snap.status === "paused" ? "resume" : "start" });
-    } else Aq.panel.syncBar({ show: false, done: false, exit: "exit", primary: "start" });
+    } else Aq.panel.syncBar({ keys: !touch, show: false, done: false, exit: "exit", primary: "start" });
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);        // page background (CSS) shows through, so the glow only adds light
     Aq.render.paint(ctx);

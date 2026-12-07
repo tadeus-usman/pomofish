@@ -46,3 +46,7 @@ test("service worker precaches files that exist, and every script of index.html 
   for (const s of scripts) assert.ok(list.includes(s), s + " is loaded by index.html but not precached (offline would break)");
   for (const i of manifest.icons) assert.ok(list.includes(i.src), i.src + " not precached");
 });
+
+test("service worker revalidates with the server so updates are not held back by the HTTP cache", () => {
+  assert.match(sw, /fetch\(req, \{ cache: "no-cache" \}\)/);
+});
