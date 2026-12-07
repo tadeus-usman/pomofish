@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASCII Aquarium</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #080d14; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+  /* glow layer: the painted text shrunk to 1/6 size, stretched back up by the browser (cheap soft bloom) */
+  #g { mix-blend-mode: screen; opacity: 0.8; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="g"></canvas>
+<script src="src/scene/mathx.js"></script>
+<script src="src/scene/swimmer.js"></script>
+<script src="src/scene/fish.js"></script>
+<script src="src/scene/anemone.js"></script>
+<script src="src/scene/reef.js"></script>
+<script src="src/scene/render.js"></script>
+<script src="src/timer/timer.js"></script>
+<script src="src/ui/overlay.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
