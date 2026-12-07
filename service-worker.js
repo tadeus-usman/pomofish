@@ -3,10 +3,10 @@
 // `cache: "no-cache"` makes the browser revalidate with the server instead of trusting its own HTTP cache,
 // so a new version shows up right away (static hosts like GitHub Pages say "cache for 10 minutes").
 // Bump VERSION when you want old caches thrown away.
-const VERSION = "pomofish-v2";
+const VERSION = "pomofish-v3";
 const CORE = [
   "./", "index.html", "manifest.webmanifest",
-  "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png",
+  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png",
   "src/main.js", "src/timer/timer.js", "src/ui/overlay.js", "src/ui/panel.js",
   "src/scene/mathx.js", "src/scene/swimmer.js", "src/scene/fish.js", "src/scene/anemone.js", "src/scene/reef.js", "src/scene/render.js",
 ];

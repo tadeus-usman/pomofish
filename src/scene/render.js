@@ -19,9 +19,11 @@
 
   // Cell size: on landscape screens about 60 rows; on portrait (phones) about 56..90 columns so text stays readable.
   // `dpr` keeps cells at least ~6.5 CSS px wide so UI text never turns into dust on a small screen.
-  function resize(W, H, dpr = 1) {
+  function resize(W, H, dpr = 1, opts = {}) {
     S.W = W; S.H = H;
-    if (H > W * 1.1) {                                              // portrait
+    if (opts.cols) {                                                // fixed column count (used by the icon page)
+      S.CW = W / opts.cols; S.CH = S.CW * 1.5;
+    } else if (H > W * 1.1) {                                              // portrait
       const cols = clamp(Math.round(W / dpr / 7), 56, 90);
       S.CW = W / cols; S.CH = S.CW * 1.5;
     } else {
@@ -64,23 +66,26 @@
     const { cols, rows, CW, CH, chars, ink, owner, zbuf, W, H } = S;
     chars.fill(0); ink.fill(0); owner.fill(0); zbuf.fill(99);
     const st = Aq.swimmer(t);
-    const camX = st.cam_x, camY = 0.62 * st.cam_y - 0.10, lead = 0.11 * st.lead;
-    let scale = S.scale * st.zoom, swing = 0, tilt = 0, aim = [camX + lead, camY, st.cam_z];
-    cam.on = FX.orbit;
-    if (FX.orbit) { swing = ORBIT * (camX - PIVOT[0]); tilt = -TILT * (camY - 0.15); }
+    const ov = S.override;                                        // optional fixed camera {x,y,z,zoom,swing,tilt} (icon page)
+    const camX = ov ? ov.x : st.cam_x, camY = ov ? ov.y : 0.62 * st.cam_y - 0.10, lead = ov ? 0 : 0.11 * st.lead;
+    let scale = S.scale * (ov ? ov.zoom : st.zoom), swing = 0, tilt = 0, aim = [camX + lead, camY, ov ? ov.z : st.cam_z];
+    cam.on = FX.orbit || !!ov;
+    if (ov) { swing = ov.swing || 0; tilt = ov.tilt || 0; }
+    else if (FX.orbit) { swing = ORBIT * (camX - PIVOT[0]); tilt = -TILT * (camY - 0.15); }
     cam.cs = Math.cos(swing); cam.ss = Math.sin(swing); cam.ct = Math.cos(tilt); cam.st = Math.sin(tilt);
     const c0 = view(aim[0], aim[1], aim[2]).slice();
     cam.cx = c0[0]; cam.cy = c0[1]; cam.cz = c0[2];
-    const near = view(camX, camY, st.cam_z)[2];
+    const near = view(camX, camY, ov ? ov.z : st.cam_z)[2];
     cam.scale = scale * Math.pow((CAM_D + near) / CAM_D, 0.85); scale = cam.scale;
 
-    reef.water(waterSet, t, chars, ink, cols, rows, 1.0, [camX * scale / CW, camY * scale / CH]);
+    const decor = FX.decor !== false;
+    if (decor) reef.water(waterSet, t, chars, ink, cols, rows, 1.0, [camX * scale / CW, camY * scale / CH]);
     mark('setup+water', t0); t0 = performance.now();
     const pts = Aq.fish(t);
     mark('fishGeom', t0); t0 = performance.now();
-    reef.sand(viewProj, chars, ink, cols, rows, CW, CH, camX, t);
+    if (decor) reef.sand(viewProj, chars, ink, cols, rows, CW, CH, camX, t);
     mark('sand', t0); t0 = performance.now();
-    for (const [x, y, z, size, tone, seed] of reef.CORALS) {
+    for (const [x, y, z, size, tone, seed] of (decor ? reef.CORALS : [])) {
       const p = viewProj(x, y, z), bx = p[0], by = p[1], shrink = p[2];
       if (bx > -300 && bx < W + 300) {
         const m = clamp(0.75 - 0.12 * z, 0.3, 0.7);
@@ -113,7 +118,9 @@
     }
     mark('fishRaster', t0); t0 = performance.now();
     const RK = reef.ROCK;
-    for (const rg of RK.ranges) {                         // skip rocks that are wholly off-screen
+    for (let ri = 0; ri < RK.ranges.length; ri++) {          // skip rocks that are wholly off-screen
+      const rg = RK.ranges[ri];
+      if (!decor && ri !== RK.ranges.length - 1) continue;   // icon: keep only the anemone's mound
       const cv = view(rg.c[0], rg.c[1], rg.c[2]), cp = proj(cv[0], cv[1], cv[2]);
       const rr = rg.rad * cp[2] * 1.2;
       if (cp[0] + rr < 0 || cp[0] - rr > W || cp[1] + rr < 0 || cp[1] - rr > H) continue;

@@ -23,7 +23,7 @@ Pomodoro yang berjalan di **monitor kedua** sebagai tampilan ambient seperti scr
   - Menu setup, About, dan bilah tombol (start/pause, reset, skip, font, about, full, exit) kini **HTML asli** (`src/ui/panel.js`), jadi bisa di-tap. Kanvas hanya menggambar adegan dan blok timer.
   - Layar portrait: ukuran sel menyesuaikan lebar (56-90 kolom) dan skala adegan mengikuti lebar. Ponsel landscape: formulir dipadatkan agar muat tanpa gulir.
   - Di perangkat sentuh: bilah tombol selalu tampil saat menunggu, HUD teknis disembunyikan, petunjuk tombol keyboard diganti "tap [ start ]". `exit` butuh dua ketukan.
-  - PWA: `manifest.webmanifest`, `service-worker.js` (network-first, cache fallback, jalan offline), ikon dibuat oleh `tools/make-icons.js`, tombol "install app".
+  - PWA: `manifest.webmanifest`, `service-worker.js` (network-first, cache fallback, jalan offline), ikon = satu frame adegan asli (ikan badut di depan anemon) yang dirender oleh `tools/icon.html`, tombol "install app".
   - Catatan: ponsel tidak bisa membuka `localhost` komputer; untuk dipakai di ponsel, host lewat https (mis. GitHub Pages). Tanpa https tidak ada install/offline/wake lock.
 - **Tombol:** Spasi mulai/jeda/lanjut, R reset fase, S lewati, Esc dua kali kembali ke setup, F layar penuh, H HUD, G glow.
 

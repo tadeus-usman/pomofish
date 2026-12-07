@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pomofish icon generator</title>
+<style>
+  body { margin: 0; background: #080d14; color: #8a97a6; font: 13px/1.5 monospace; }
+  #wrap { padding: 12px; } canvas#m { display: block; width: 512px; height: 512px; }
+  a { color: #5fb8b0; margin-right: 12px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="m" width="1024" height="1024"></canvas>
+  <p>Renders one frame of the real scene (clownfish + anemone) as the app icon.
+  Options in the URL: <code>?t=SECONDS&amp;cols=30&amp;x=&amp;y=&amp;z=&amp;zoom=</code> (defaults give the current icon). Download links appear below; save them into <code>icons/</code>.</p>
+  <p id="links"></p>
+</div>
+<script src="../src/scene/mathx.js"></script>
+<script src="../src/scene/swimmer.js"></script>
+<script src="../src/scene/fish.js"></script>
+<script src="../src/scene/anemone.js"></script>
+<script src="../src/scene/reef.js"></script>
+<script src="../src/scene/render.js"></script>
+<script>
+(function (Aq) {
+  const q = new URLSearchParams(location.search);
+  const T = parseFloat(q.get("t") || "16.3"), COLS = parseInt(q.get("cols") || "30", 10);
+  const BG = "#080d14", SIZE = 1024;
+  Aq.FX.plankton = false; Aq.FX.prey = false; Aq.FX.decor = false; Aq.FX.shafts = false;   // keep the icon clean: just fish, anemone, light
+  const num = (k, d) => parseFloat(q.get(k) || d);
+
+  const m = document.getElementById("m"), ctx = m.getContext("2d");
+  Aq.render.resize(SIZE, SIZE, 1, { cols: COLS });
+  Aq.R.override = { x: num("x", 0.25), y: num("y", -0.28), z: num("z", -0.5), zoom: num("zoom", 1.0), swing: num("swing", 0), tilt: num("tilt", 0) };
+  Aq.render.setFont(ctx);
+  // let the anemone physics settle, then draw the chosen moment
+  for (let k = 0; k <= 30; k++) Aq.render.grid(Math.max(0, T - 1) + k * (Math.min(T, 1) / 30));
+  Aq.render.grid(T);
+
+  const text = document.createElement("canvas"); text.width = text.height = SIZE;
+  const tc = text.getContext("2d"); Aq.render.setFont(tc); Aq.render.paint(tc);
+
+  // master: background + text + a soft glow
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.drawImage(text, 0, 0);
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.55; ctx.filter = "blur(10px)"; ctx.drawImage(text, 0, 0); ctx.restore();
+
+  // export helpers: `scale` < 1 keeps the picture inside a safe zone (maskable icons)
+  function make(size, scale) {
+    const c = document.createElement("canvas"); c.width = c.height = size;
+    const x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+    x.fillStyle = BG; x.fillRect(0, 0, size, size);
+    const s = size * scale; x.drawImage(m, (size - s) / 2, (size - s) / 2, s, s);
+    return c.toDataURL("image/png");
+  }
+  Aq.icons = { "icon-192.png": () => make(192, 1), "icon-512.png": () => make(512, 1), "icon-maskable-512.png": () => make(512, 0.72), "apple-touch-icon.png": () => make(180, 1) };
+  const links = document.getElementById("links");
+  for (const name in Aq.icons) { const a = document.createElement("a"); a.textContent = name; a.download = name; a.href = Aq.icons[name](); links.appendChild(a); }
+})(window.Aq);
+</script>
+</body>
+</html>
