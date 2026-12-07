@@ -14,7 +14,7 @@ Press `F` for fullscreen. (The screen Wake Lock needs `https` or `localhost`.)
 
 ## Use
 
-1. Pick focus length (15/25/45/60 min), sessions (1/2/3/4/6/8), break length (3/5/10 min) and a clock font.
+1. Pick focus length (15/25/45/60 min), sessions (1/2/3/4/6/8), break length (3/5/10 min) and a clock font (pixel or tall).
 2. `Space` starts. When a phase ends, the timer waits for you (`Space`) and the scene light dims gently.
 3. The session survives a page refresh.
 
@@ -23,7 +23,7 @@ Press `F` for fullscreen. (The screen Wake Lock needs `https` or `localhost`.)
 | `Space` | start / pause / resume |
 | `R` / `S` | reset / skip the current phase |
 | `Esc` `Esc` | leave the session (back to setup) |
-| `T` | clock font: pixel, tall, segment, plain |
+| `T` | clock font: pixel / tall |
 | `[` `]` | scene speed |
 | `E` | eco mode (15 fps) |
 | `F` / `H` / `G` | fullscreen / hide HUD / glow |

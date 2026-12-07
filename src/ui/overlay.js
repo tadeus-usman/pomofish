@@ -26,19 +26,11 @@
     "D": ["110", "101", "101", "101", "110"], "O": ["111", "101", "101", "101", "111"], "N": ["111", "101", "101", "101", "101"], "E": ["111", "100", "110", "100", "111"],
   };
 
-  // 3-row ASCII-art digits in the style of a seven-segment display (real characters, not blocks)
-  const FONTSEG = {
-    "0": [" _ ", "| |", "|_|"], "1": ["   ", "  |", "  |"], "2": [" _ ", " _|", "|_ "], "3": [" _ ", " _|", " _|"],
-    "4": ["   ", "|_|", "  |"], "5": [" _ ", "|_ ", " _|"], "6": [" _ ", "|_ ", "|_|"], "7": [" _ ", "  |", "  |"],
-    "8": [" _ ", "|_|", "|_|"], "9": [" _ ", "|_|", " _|"], ":": [" ", ".", "."],
-    "D": [" _ ", "| \\", "|_/"], "O": [" _ ", "| |", "|_|"], "N": ["   ", "|\\ |", "| \\|"], "E": [" _ ", "|_ ", "|_ "],
-  };
-
   const MENU = [
     { key: "focusMin", label: "Focus length (min)", opts: [15, 25, 45, 60] },
     { key: "sessions", label: "Sessions", opts: [1, 2, 3, 4, 6, 8] },
     { key: "breakMin", label: "Break length (min)", opts: [3, 5, 10] },
-    { key: "font", label: "Clock font", opts: ["pixel", "tall", "segment", "plain"] },
+    { key: "font", label: "Clock font", opts: ["pixel", "tall"] },
   ];
 
   const put = (S, r, c, ch, col, k) => {
@@ -76,15 +68,9 @@
     return c - gap;
   }
 
-  // The clock in the chosen font. Returns its size in cells.
+  // The clock in the chosen font (pixel or tall). Returns its size in cells.
   function drawClock(S, font, r0, c0, str, col, k) {
     if (font === "tall") { const e = pix(S, FONT, r0, c0, str, col, k, 1, 1, 1); return { w: e - c0, h: 7 }; }
-    if (font === "segment") {
-      let c = c0;
-      for (const ch of str) { const g = FONTSEG[ch]; for (let y = 0; y < 3; y++) text(S, r0 + y, c, g[y], col, k); c += Math.max(...g.map((x) => x.length)) + 1; }
-      return { w: c - 1 - c0, h: 3 };
-    }
-    if (font === "plain") { text(S, r0, c0, str, col, k); return { w: str.length, h: 1 }; }
     const e = pix(S, FONT3, r0, c0, str, col, k, 2, 1, 1);          // "pixel" (default)
     return { w: e - c0, h: 5 };
   }
@@ -130,7 +116,7 @@
     const left = 8 + dr.c, top = 4 + dr.r;               // starts inset from the corner; drifts slowly (burn-in)
     const str = s.phase === "done" ? "DONE" : T.formatClock(s.remainingMs);
     const k = s.phase === "done" ? 0.8 : s.status === "running" ? 0.8 : s.status === "paused" ? 0.45 : 0.5 + 0.3 * pulse;
-    const size = { tall: [30, 7], segment: [24, 3], plain: [8, 1], pixel: [30, 5] }[ui.font] || [30, 5];
+    const size = { tall: [30, 7], pixel: [30, 5] }[ui.font] || [30, 5];
     veil(S, top - 1, left - 2, top + size[1] + 8, left + Math.max(size[0], 36) + 2, 0.3, 4);
     const clk = drawClock(S, ui.font, top, left, str, s.phase === "done" ? ORANGE : accent, k);
 

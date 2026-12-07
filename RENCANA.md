@@ -16,7 +16,7 @@ Pomodoro yang berjalan di **monitor kedua** sebagai tampilan ambient seperti scr
 - **Kecepatan adegan** diturunkan ke 0.6x (bisa diubah dengan tombol `[` dan `]`, tersimpan).
 - **Tampilan timer:** angka besar ASCII di tengah, adegan di belakangnya diredupkan lembut agar terbaca; aksen oranye (fokus) / teal (istirahat).
 - **Posisi timer:** pojok kiri atas, ukuran kecil (menggantikan "tengah"). HUD teknis dipindah ke kiri bawah.
-- **Font jam** (pengaturan baru di layar setup, juga tombol `T` saat sesi): `pixel` (3x5 blok, default), `tall` (5x7 tipis), `segment` (ASCII 3 baris gaya seven-segment), `plain` (teks biasa).
+- **Font jam** (pengaturan baru di layar setup, juga tombol `T` saat sesi): hanya dua: `pixel` (3x5 blok, default) dan `tall` (5x7 tipis). Font `segment` dan `plain` sempat dibuat lalu dihapus karena kurang bagus.
 - **About & credits** (`A`, atau tombol di layar setup): kredit animasi ASCII Lab oleh Aleksandr Sapozhkov (@ascii.lab), tautan yang bisa diklik ke https://github.com/sapozhkov/ascii-lab-public dan halaman aslinya, catatan lisensi MIT, foto inspirasi Nhobgood, daftar tombol.
 - **Sesi bertahan saat refresh:** status timer (fase, sesi ke berapa, sisa waktu, jeda/jalan) disimpan di localStorage dan dipulihkan. Timer yang sedang jalan lanjut dari waktu sebenarnya. Kalau waktunya habis selagi halaman tertutup, ia pindah ke fase berikutnya dan menunggu Spasi. Data lebih dari 24 jam dibuang. `Esc` dua kali menghapus sesi dan kembali ke setup.
 - **Tombol:** Spasi mulai/jeda/lanjut, R reset fase, S lewati, Esc dua kali kembali ke setup, F layar penuh, H HUD, G glow.
