@@ -139,11 +139,14 @@
     if (bloomOn) Aq.render.bloom(ctx, canvas.width, canvas.height);
     ms = ms * 0.9 + (performance.now() - t0) * 0.1;
     frames++; if (now - fpsT > 1000) { fpsShown = frames; frames = 0; fpsT = now; }
-    if (hudOn) {
+    if (hudOn) {                                              // tiny technical readout, top-right (the bottom belongs to the control bar)
       const st = Aq.swimmer(clock);
-      ctx.fillStyle = HUD;
-      ctx.fillText(`tail ${(st.hz * speed).toFixed(1)} Hz   speed ${(st.speed * speed).toFixed(2)}   chars ${Aq.render.count()}   ${fpsShown} fps  ${ms.toFixed(0)} ms   scene x${speed.toFixed(1)}   ${eco ? "eco" : "full"}   awake ${wakeLock ? "on" : "off"}`,
-        Aq.R.CW * 2, canvas.height - Aq.R.CH * 0.45);
+      const full = `tail ${(st.hz * speed).toFixed(1)} Hz   speed ${(st.speed * speed).toFixed(2)}   chars ${Aq.render.count()}   ${fpsShown} fps  ${ms.toFixed(0)} ms   scene x${speed.toFixed(1)}   ${eco ? "eco" : "full"}   awake ${wakeLock ? "on" : "off"}`;
+      const short = `${fpsShown} fps   ${eco ? "eco" : "full"}   awake ${wakeLock ? "on" : "off"}`;
+      const room = canvas.width - Aq.R.CW * 4;
+      ctx.fillStyle = HUD; ctx.textAlign = "right";
+      ctx.fillText(ctx.measureText(full).width <= room ? full : short, canvas.width - Aq.R.CW * 2, Aq.R.CH * 1.1);
+      ctx.textAlign = "left";
     }
   }
 
