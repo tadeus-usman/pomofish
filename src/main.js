@@ -4,7 +4,8 @@
   const canvas = document.getElementById("c");
   const ctx = canvas.getContext("2d");
   const HUD = "rgba(138,151,166,0.7)";
-  const FPS = 30, FRAME = 1000 / FPS;
+  let eco = false;                       // eco mode: 15 fps instead of 30 (cooler, quieter PC for an always-on screen)
+  const frameMs = () => (eco ? 1000 / 15 : 1000 / 30);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DEFAULTS = { focusMin: 25, sessions: 4, breakMin: 5, font: "pixel" };
   const DIM = { setup: 0.7, running_focus: 1.0, paused: 0.8, running_break: 0.75, idle: 0.6, done: 0.6 };   // scene brightness per state
@@ -21,9 +22,10 @@
     if (saved) {
       for (const m of Aq.overlay.MENU) if (m.opts.includes(saved[m.key])) settings[m.key] = saved[m.key];
       if (saved.speed >= 0.3 && saved.speed <= 1.0) speed = saved.speed;
+      if (typeof saved.eco === "boolean") eco = saved.eco;
     }
   } catch (e) { /* private mode etc.: just use defaults */ }
-  const save = () => { try { localStorage.setItem("pomodoro.settings", JSON.stringify(Object.assign({ speed }, settings))); } catch (e) {} };
+  const save = () => { try { localStorage.setItem("pomodoro.settings", JSON.stringify(Object.assign({ speed, eco }, settings))); } catch (e) {} };
 
   function setup() {
     const dpr = window.devicePixelRatio || 1;
@@ -59,11 +61,15 @@
     return snap.phase === "break" ? DIM.running_break : DIM.running_focus;
   }
 
+  // The corner block wanders a few cells over ~10-17 minutes, so no pixel stays lit in the same shape for hours.
+  const drift = (ms) => ({ c: Math.round(5 * Math.sin(ms / 1000 / 600 * TAU2)), r: Math.round(2 * Math.sin(ms / 1000 / 1020 * TAU2 + 1)) });
+  const TAU2 = Math.PI * 2;
+
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) { last = now; return; }
     acc += now - last; last = now;
-    if (acc < FRAME) return;
+    if (acc < frameMs()) return;
     const real = Math.min(acc, 100) / 1000;
     const dt = real * speed * (reduced ? 0.5 : 1);
     acc = 0; clock += dt;
@@ -75,7 +81,7 @@
     Aq.render.dim(dim);
     const idle = (wall - lastInput) / 1000;
     if (mode === "setup") Aq.overlay.drawSetup(Aq.R, { row, settings });
-    else Aq.overlay.drawRun(Aq.R, { font: settings.font, snap, now: wall, hint: snap.status !== "running" ? 1 : Math.max(0, Math.min(1, 6 - idle)), leaving: wall - escAt < 2000 });
+    else Aq.overlay.drawRun(Aq.R, { drift: drift(wall), font: settings.font, snap, now: wall, hint: snap.status !== "running" ? 1 : Math.max(0, Math.min(1, 6 - idle)), leaving: wall - escAt < 2000 });
     if (aboutOpen) Aq.overlay.drawAbout(Aq.R, { now: wall });
     document.body.style.cursor = idle > 3 && mode === "run" && !aboutOpen ? "none" : "";
 
@@ -87,9 +93,23 @@
     if (hudOn) {
       const st = Aq.swimmer(clock);
       ctx.fillStyle = HUD;
-      ctx.fillText(`tail ${(st.hz * speed).toFixed(1)} Hz   speed ${(st.speed * speed).toFixed(2)}   chars ${Aq.render.count()}   ${fpsShown} fps  ${ms.toFixed(0)} ms   scene x${speed.toFixed(1)}`, Aq.R.CW * 2, canvas.height - Aq.R.CH * 0.45);
+      ctx.fillText(`tail ${(st.hz * speed).toFixed(1)} Hz   speed ${(st.speed * speed).toFixed(2)}   chars ${Aq.render.count()}   ${fpsShown} fps  ${ms.toFixed(0)} ms   scene x${speed.toFixed(1)}   ${eco ? "eco" : "full"}   awake ${wakeLock ? "on" : "off"}`, Aq.R.CW * 2, canvas.height - Aq.R.CH * 0.45);
     }
   }
+
+  // Screen Wake Lock: the monitor must not go to sleep while the timer is on screen (needs https or localhost).
+  let wakeLock = null;
+  async function syncWake() {
+    const want = mode === "run" && document.visibilityState === "visible";
+    try {
+      if (want && !wakeLock && "wakeLock" in navigator) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } else if (!want && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (e) { wakeLock = null; }
+  }
+  setInterval(syncWake, 2000);
+  document.addEventListener("visibilitychange", syncWake);
 
   // keep the tab title fresh and phases ticking even when the tab is in the background
   setInterval(() => {
@@ -118,6 +138,7 @@
       return;
     }
     if (k === "a" || k === "A") { aboutOpen = true; return; }
+    if (k === "e" || k === "E") { eco = !eco; save(); return; }
     if (k === "t" || k === "T") { const o = Aq.overlay.MENU.find((q) => q.key === "font").opts; settings.font = o[(o.indexOf(settings.font) + 1) % o.length]; save(); return; }
     const NROW = Aq.overlay.MENU.length;
     if (mode === "setup") {
@@ -150,7 +171,7 @@
   addEventListener("resize", setup);
 
   // handy for testing
-  Aq.app = { openAbout: () => { aboutOpen = true; }, get state() { return { aboutOpen, mode, row, settings: Object.assign({}, settings), speed, dim, clock, snap: engine && engine.snapshot(Date.now()) }; },
+  Aq.app = { get wake() { return !!wakeLock; }, get eco() { return eco; }, openAbout: () => { aboutOpen = true; }, get state() { return { aboutOpen, mode, row, settings: Object.assign({}, settings), speed, dim, clock, snap: engine && engine.snapshot(Date.now()) }; },
     setClock: (v) => { clock = v; }, startSession, toSetup, get engine() { return engine; } };
 
   restore();

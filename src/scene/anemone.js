@@ -98,7 +98,7 @@
       const dpl = [(place[0] - ep[0]) / STEP, (place[1] - ep[1]) / STEP, (place[2] - ep[2]) / STEP];
       const W1 = G.W1, W2 = G.W2, W3 = G.W3, LOOP = G.LOOP;
       const x = this.x, v = this.v;
-      let touched = new Uint8Array(ARMS * NODES);
+      const touched = this._touched || (this._touched = new Uint8Array(ARMS * NODES)); touched.fill(0);
       // 1. water
       for (let i = 0; i < ARMS; i++) {
         for (let n = 1; n < NODES; n++) {
@@ -167,7 +167,8 @@
       this.xPrev.set(x);
       // touch: an arm the fish has touched lights up; the light runs to the tip and fades
       const spd = Math.hypot(dpl[0], dpl[1], dpl[2]);
-      const old = Float64Array.from(this.glow), fade = Math.exp(-STEP / GLOW_FADE);
+      const old = this._old || (this._old = new Float64Array(ARMS * NODES)); old.set(this.glow);
+      const fade = Math.exp(-STEP / GLOW_FADE);
       for (let i = 0; i < ARMS; i++) {
         for (let n = 0; n < NODES; n++) {
           const q = i * NODES + n, j = q * 3;

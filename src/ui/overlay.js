@@ -126,7 +126,8 @@
     const s = ui.snap, now = ui.now;
     const accent = s.phase === "break" ? TEAL : ORANGE;
     const pulse = 0.65 + 0.35 * Math.sin(now / 1000 * 2.2);
-    const left = 4, top = 3;
+    const dr = ui.drift || { c: 0, r: 0 };
+    const left = 8 + dr.c, top = 4 + dr.r;               // starts inset from the corner; drifts slowly (burn-in)
     const str = s.phase === "done" ? "DONE" : T.formatClock(s.remainingMs);
     const k = s.phase === "done" ? 0.8 : s.status === "running" ? 0.8 : s.status === "paused" ? 0.45 : 0.5 + 0.3 * pulse;
     const size = { tall: [30, 7], segment: [24, 3], plain: [8, 1], pixel: [30, 5] }[ui.font] || [30, 5];
@@ -149,7 +150,7 @@
       } else if (s.status === "paused") lines.push(["press SPACE to resume", accent, 0.5 + 0.5 * pulse]);
     }
     for (const [t, col, kk] of lines) { text(S, r, left, t, col, kk); r += 1; }
-    if (ui.hint) textCentered(S, S.rows - 3, "space: start/pause   r: reset   s: skip   t: clock font   a: about   esc esc: setup   f: fullscreen", GREY, 0.6 * ui.hint);
+    if (ui.hint) textCentered(S, S.rows - 3, "space: start/pause   r: reset   s: skip   t: font   e: eco fps   a: about   esc esc: setup   f: fullscreen", GREY, 0.6 * ui.hint);
     if (ui.leaving) textCentered(S, S.rows - 5, "press ESC again to leave the session", WHITE, 0.9);
   }
 
@@ -176,7 +177,7 @@
     text(S, r0 + 14, x, "KEYS", ORANGE, 0.9);
     text(S, r0 + 15, x, "space  start / pause / resume        r  reset phase        s  skip phase", GREY, 0.85);
     text(S, r0 + 16, x, "esc esc  back to setup               f  fullscreen         h  hud", GREY, 0.85);
-    text(S, r0 + 17, x, "t  clock font                        [ ]  scene speed      g  glow", GREY, 0.85);
+    text(S, r0 + 17, x, "t  clock font     [ ]  scene speed     g  glow     e  eco mode (15 fps)", GREY, 0.85);
     text(S, r0 + 20, x, "The timer keeps running while this window is open.", GREY, 0.7);
     textCentered(S, r0 + 22, "press A or ESC to close", WHITE, 0.6 + 0.4 * (0.65 + 0.35 * Math.sin(ui.now / 1000 * 2.2)));
   }

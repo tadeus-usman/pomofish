@@ -130,10 +130,10 @@ Palet: latar `#080d14`, oranye `#ff8a3d`, teal `#5fb8b0`, teks redup `#8a97a6`, 
 - Uji manual: layar penuh di monitor kedua, berjalan 1–2 jam untuk cek CPU/memori, 1080p dan 4K.
 
 ## 7. Tahapan kerja (Fase 1)
-1. **Prototipe adegan** — ✅ selesai sebagai **port JavaScript dari ASCII Lab** (MIT, atribusi di `LICENSE-ascii-lab.txt` dan header tiap berkas di `src/scene/`). Versi buatan sendiri yang lebih sederhana diarsipkan di `_proto_v1/`. Belum ada: timer, kontrol keyboard selain F (layar penuh), H (HUD), G (glow).
+1. **Prototipe adegan** — ✅ selesai sebagai **port JavaScript dari ASCII Lab** (MIT, atribusi di `LICENSE-ascii-lab.txt` dan header tiap berkas di `src/scene/`). (Versi buatan sendiri yang lebih sederhana sudah dihapus dari repo.)
 2. **Mesin timer** — ✅ selesai (`src/timer/timer.js`, 13 tes lolos dengan `node --test tests/`).
 3. **Integrasi** — ✅ selesai: layar setup, angka besar, kontrol keyboard, peredupan cahaya per fase (tanpa bunyi).
-4. **Layar kedua** — layar penuh, auto-hide kontrol, Wake Lock, anti burn-in, optimasi FPS.
+4. **Layar kedua** — ✅ selesai: layar penuh (`F`), kursor dan petunjuk menghilang saat diam, Screen Wake Lock (aktif selama layar sesi tampil; perlu https atau localhost), blok timer bergeser pelan (±5 kolom / ±2 baris, periode 10–17 menit) untuk mencegah burn-in, mode hemat `E` (15 fps). Uji stabilitas: 6000 frame (±2 menit waktu adegan) memori datar di 5,7 MB tanpa NaN, dan posisi ikan setelah 8 jam loop identik dengan awal. Belum diuji di monitor sungguhan berjam-jam.
 5. **Polesan** — pengaturan, simpan lokal, PWA ringan, uji lama.
 
 ## 8. Di luar cakupan (ditunda)
