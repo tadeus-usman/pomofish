@@ -17,13 +17,20 @@
   const S = Aq.R = {};     // render state: sizes and buffers
   let anemone = null, waterSet = null;
 
-  function resize(W, H) {
+  // Cell size: on landscape screens about 60 rows; on portrait (phones) about 56..90 columns so text stays readable.
+  // `dpr` keeps cells at least ~6.5 CSS px wide so UI text never turns into dust on a small screen.
+  function resize(W, H, dpr = 1) {
     S.W = W; S.H = H;
-    S.CH = Math.max(12, Math.round(H / 60 / 2) * 2); S.CW = S.CH * 2 / 3;
+    if (H > W * 1.1) {                                              // portrait
+      const cols = clamp(Math.round(W / dpr / 7), 56, 90);
+      S.CW = W / cols; S.CH = S.CW * 1.5;
+    } else {
+      S.CH = Math.max(12, Math.round(H / 60 / 2) * 2, Math.round(9.75 * dpr)); S.CW = S.CH * 2 / 3;
+    }
     S.cols = Math.floor(W / S.CW); S.rows = Math.floor(H / S.CH);
     const N = S.cols * S.rows;
     S.chars = new Int16Array(N); S.ink = new Float32Array(N * 3); S.owner = new Uint8Array(N); S.zbuf = new Float32Array(N);
-    S.scale = 0.54 * H; S.mid = 0.5 * H;
+    S.scale = Math.min(0.54 * H, 0.66 * W); S.mid = 0.5 * H;
     waterSet = reef.makeWater(S.cols, S.rows);
     if (!anemone) anemone = new Aq.Anemone(reef.WEED);
     S.anemone = anemone;

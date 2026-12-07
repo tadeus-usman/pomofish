@@ -19,6 +19,12 @@ Pomodoro yang berjalan di **monitor kedua** sebagai tampilan ambient seperti scr
 - **Font jam** (pengaturan baru di layar setup, juga tombol `T` saat sesi): hanya dua: `pixel` (3x5 blok, default) dan `tall` (5x7 tipis). Font `segment` dan `plain` sempat dibuat lalu dihapus karena kurang bagus.
 - **About & credits** (`A`, atau tombol di layar setup): kredit animasi ASCII Lab oleh Aleksandr Sapozhkov (@ascii.lab), tautan yang bisa diklik ke https://github.com/sapozhkov/ascii-lab-public dan halaman aslinya, catatan lisensi MIT, foto inspirasi Nhobgood, daftar tombol.
 - **Sesi bertahan saat refresh:** status timer (fase, sesi ke berapa, sisa waktu, jeda/jalan) disimpan di localStorage dan dipulihkan. Timer yang sedang jalan lanjut dari waktu sebenarnya. Kalau waktunya habis selagi halaman tertutup, ia pindah ke fase berikutnya dan menunggu Spasi. Data lebih dari 24 jam dibuang. `Esc` dua kali menghapus sesi dan kembali ke setup.
+- **Mobile + PWA (fase 1 diperluas):**
+  - Menu setup, About, dan bilah tombol (start/pause, reset, skip, font, about, full, exit) kini **HTML asli** (`src/ui/panel.js`), jadi bisa di-tap. Kanvas hanya menggambar adegan dan blok timer.
+  - Layar portrait: ukuran sel menyesuaikan lebar (56-90 kolom) dan skala adegan mengikuti lebar. Ponsel landscape: formulir dipadatkan agar muat tanpa gulir.
+  - Di perangkat sentuh: bilah tombol selalu tampil saat menunggu, HUD teknis disembunyikan, petunjuk tombol keyboard diganti "tap [ start ]". `exit` butuh dua ketukan.
+  - PWA: `manifest.webmanifest`, `service-worker.js` (network-first, cache fallback, jalan offline), ikon dibuat oleh `tools/make-icons.js`, tombol "install app".
+  - Catatan: ponsel tidak bisa membuka `localhost` komputer; untuk dipakai di ponsel, host lewat https (mis. GitHub Pages). Tanpa https tidak ada install/offline/wake lock.
 - **Tombol:** Spasi mulai/jeda/lanjut, R reset fase, S lewati, Esc dua kali kembali ke setup, F layar penuh, H HUD, G glow.
 
 ## 1. Yang terlihat di referensi
@@ -134,7 +140,7 @@ Palet: latar `#080d14`, oranye `#ff8a3d`, teal `#5fb8b0`, teks redup `#8a97a6`, 
 2. **Mesin timer** — ✅ selesai (`src/timer/timer.js`, 13 tes lolos dengan `node --test tests/`).
 3. **Integrasi** — ✅ selesai: layar setup, angka besar, kontrol keyboard, peredupan cahaya per fase (tanpa bunyi).
 4. **Layar kedua** — ✅ selesai: layar penuh (`F`), kursor dan petunjuk menghilang saat diam, Screen Wake Lock (aktif selama layar sesi tampil; perlu https atau localhost), blok timer bergeser pelan (±5 kolom / ±2 baris, periode 10–17 menit) untuk mencegah burn-in, mode hemat `E` (15 fps). Uji stabilitas: 6000 frame (±2 menit waktu adegan) memori datar di 5,7 MB tanpa NaN, dan posisi ikan setelah 8 jam loop identik dengan awal. Belum diuji di monitor sungguhan berjam-jam.
-5. **Polesan** — pengaturan, simpan lokal, PWA ringan, uji lama.
+5. **Polesan** — ✅ PWA ringan dan penyesuaian mobile selesai (lihat 0b). Belum: uji berjam-jam di monitor asli, uji di perangkat sungguhan (iOS/Android).
 
 ## 8. Di luar cakupan (ditunda)
 TWA/aplikasi Android, tampilan ponsel/portrait, sinkronisasi akun, statistik lanjutan, label tugas, banyak tema/hewan.

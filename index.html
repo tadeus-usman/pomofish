@@ -2,18 +2,129 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASCII Aquarium</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#080d14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pomofish">
+<title>Pomofish</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
-  html, body { margin: 0; height: 100%; background: #080d14; overflow: hidden; }
-  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
-  /* glow layer: the painted text shrunk to 1/6 size, stretched back up by the browser (cheap soft bloom) */
-  #g { mix-blend-mode: screen; opacity: 0.8; pointer-events: none; }
+  :root { --bg: #080d14; --orange: #ff8a3d; --teal: #5fb8b0; --grey: #8a97a6; --white: #f3f4ef; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--white); overflow: hidden; overscroll-behavior: none;
+    font: 14px/1.5 "DejaVu Sans Mono", Menlo, Consolas, "SF Mono", "Liberation Mono", monospace; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  #c { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; }
+  #g { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; mix-blend-mode: screen; opacity: 0.8; pointer-events: none; }
+  [hidden] { display: none !important; }
+
+  #ui { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .panel { pointer-events: auto; width: min(660px, 100%); max-height: 100%; overflow: auto; padding: 22px 24px; border-radius: 12px;
+    background: rgba(8, 13, 20, 0.86); border: 1px solid rgba(255, 138, 61, 0.28); box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); }
+  h1 { margin: 0; text-align: center; font-size: 18px; letter-spacing: 0.35em; color: var(--orange); font-weight: 600; }
+  .sub { margin: 4px 0 10px; text-align: center; color: var(--grey); font-size: 12px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0; padding: 4px 6px; border-radius: 8px; }
+  .row.active { background: rgba(255, 138, 61, 0.08); }
+  .row label { flex: 0 0 190px; color: var(--grey); }
+  .row.active label { color: var(--white); }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; align-content: flex-start; }
+  button { font: inherit; color: var(--grey); background: transparent; border: 1px solid rgba(138, 151, 166, 0.4); border-radius: 8px;
+    height: 46px; min-width: 46px; padding: 0 14px; cursor: pointer; }
+  button:hover { color: var(--white); border-color: var(--grey); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .opts button[aria-pressed="true"] { color: #080d14; background: var(--orange); border-color: var(--orange); font-weight: 700; }
+  #summary { margin: 14px 0 10px; text-align: center; color: var(--grey); font-size: 13px; }
+  .primary { display: block; width: 100%; height: 56px; color: #080d14; background: var(--orange); border-color: var(--orange); font-weight: 700; letter-spacing: 0.2em; }
+  .primary:hover { color: #080d14; background: #ff9d5c; }
+  .primary.active { outline: 2px solid var(--white); outline-offset: 2px; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  .links button { border-color: transparent; font-size: 12px; height: 40px; }
+  .help { margin: 10px 0 0; text-align: center; color: rgba(138, 151, 166, 0.7); font-size: 11px; }
+  #about h2 { margin: 18px 0 6px; font-size: 13px; letter-spacing: 0.2em; color: var(--orange); }
+  #about p { margin: 4px 0; color: var(--grey); }
+  #about p strong { color: var(--white); font-weight: 600; }
+  #about a { color: var(--teal); word-break: break-all; }
+  #about kbd { color: var(--white); background: rgba(138, 151, 166, 0.16); border-radius: 4px; padding: 0 5px; }
+
+  #bar { position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 12px;
+    opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+  #bar.show { opacity: 1; }
+  #bar.show button { pointer-events: auto; }
+  #bar button { background: rgba(8, 13, 20, 0.78); }
+  #bar #bPrimary { color: #080d14; background: var(--orange); border-color: var(--orange); font-weight: 700; min-width: 96px; }
+
+  /* short screens (phone in landscape): tighter spacing so the whole form fits without scrolling */
+  @media (max-height: 520px) {
+    .panel { padding: 10px 16px; }
+    .sub { display: none; }
+    h1 { font-size: 14px; }
+    .row { margin: 2px 0; padding: 2px 6px; }
+    button { height: 38px; }
+    .primary { height: 44px; }
+    #summary { margin: 6px 0; font-size: 12px; }
+    .links { margin-top: 4px; }
+    .links button { height: 32px; }
+    .help { display: none; }
+  }
+
+  @media (max-width: 560px) {
+    .panel { padding: 18px 14px; }
+    .row { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 6px; }
+    .row label { flex-basis: auto; }
+    .opts { gap: 6px; }
+    .opts button { flex: 1 1 44px; padding: 0 6px; }
+    h1 { font-size: 16px; letter-spacing: 0.28em; }
+  }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <canvas id="g"></canvas>
+
+<div id="ui">
+  <section id="setup" class="panel" hidden aria-label="Set up your session">
+    <h1>P O M O F I S H</h1>
+    <p class="sub">ascii pomodoro &middot; set up your session</p>
+    <div id="rows"></div>
+    <p id="summary"></p>
+    <button id="startBtn" class="primary" type="button">START</button>
+    <div class="links">
+      <button id="aboutBtn" type="button">about &amp; credits</button>
+      <button id="installBtn" type="button" hidden>install app</button>
+    </div>
+    <p class="help" id="setupHelp">up/down: row &middot; left/right: change &middot; enter: start</p>
+  </section>
+
+  <section id="about" class="panel" hidden aria-label="About and credits">
+    <h1>P O M O F I S H</h1>
+    <p class="sub">a calm pomodoro timer for a second monitor</p>
+    <h2>ANIMATION</h2>
+    <p><strong>"Clownfish &amp; anemone"</strong> from ASCII Lab, by Aleksandr Sapozhkov (<a href="https://www.instagram.com/ascii.lab/" target="_blank" rel="noopener">@ascii.lab</a>).</p>
+    <p>The scene here is a JavaScript port of the original Python renderer, used under the MIT License (copyright 2026 Aleksandr Sapozhkov). The original composition was inspired by a photo by Nhobgood (Wikimedia Commons).</p>
+    <h2>ORIGINAL SOURCE</h2>
+    <p><a href="https://github.com/sapozhkov/ascii-lab-public" target="_blank" rel="noopener">https://github.com/sapozhkov/ascii-lab-public</a></p>
+    <p><a href="https://sapozhkov.github.io/ascii-lab-public/01-clownfish/" target="_blank" rel="noopener">https://sapozhkov.github.io/ascii-lab-public/01-clownfish/</a></p>
+    <h2 class="keys">KEYS</h2>
+    <p class="keys"><kbd>space</kbd> start / pause &nbsp; <kbd>r</kbd> reset &nbsp; <kbd>s</kbd> skip &nbsp; <kbd>esc</kbd><kbd>esc</kbd> setup &nbsp; <kbd>f</kbd> fullscreen &nbsp; <kbd>t</kbd> clock font &nbsp; <kbd>[</kbd><kbd>]</kbd> scene speed &nbsp; <kbd>e</kbd> eco (15 fps) &nbsp; <kbd>h</kbd> hud &nbsp; <kbd>g</kbd> glow &nbsp; <kbd>a</kbd> about</p>
+    <p>The timer keeps running while this window is open.</p>
+    <div class="links"><button id="closeAbout" type="button">close</button></div>
+  </section>
+</div>
+
+<nav id="bar" aria-label="Timer controls">
+  <button id="bPrimary" type="button">start</button>
+  <button id="bReset" type="button">reset</button>
+  <button id="bSkip" type="button">skip</button>
+  <button id="bFont" type="button">font</button>
+  <button id="bAbout" type="button">about</button>
+  <button id="bFull" type="button">full</button>
+  <button id="bExit" type="button">exit</button>
+</nav>
+
 <script src="src/scene/mathx.js"></script>
 <script src="src/scene/swimmer.js"></script>
 <script src="src/scene/fish.js"></script>
@@ -22,6 +133,7 @@
 <script src="src/scene/render.js"></script>
 <script src="src/timer/timer.js"></script>
 <script src="src/ui/overlay.js"></script>
+<script src="src/ui/panel.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>
