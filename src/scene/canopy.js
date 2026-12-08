@@ -34,7 +34,7 @@
     { fx: 0.14, hw: 0.028, depth: 0.40 }, { fx: 0.87, hw: 0.030, depth: 0.36 }, { fx: 0.03, hw: 0.045, depth: 0.05 }, { fx: 0.97, hw: 0.048, depth: 0.05 },
   ];
   const MOTES = Array.from({ length: 80 }, (_, i) => ({ bx: hash2(i, 1, 5), by: hash2(i, 2, 5), vy: 0.006 + 0.014 * hash2(i, 3, 5), ph: 6.28 * hash2(i, 4, 5), sw: 0.01 + 0.03 * hash2(i, 5, 5) }));
-  const LEAVES = Array.from({ length: 7 }, (_, i) => ({ bx: hash2(i, 11, 9), vy: 0.012 + 0.012 * hash2(i, 12, 9), ph: 6.28 * hash2(i, 13, 9), sw: 0.06 + 0.07 * hash2(i, 14, 9), off: hash2(i, 15, 9), g: gid("`,'~;"[i % 5]) }));
+  const LEAVES = Array.from({ length: 7 }, (_, i) => ({ bx: hash2(i, 11, 9), vy: 0.012 + 0.012 * hash2(i, 12, 9), ph: 6.28 * hash2(i, 13, 9), sw: 0.06 + 0.07 * hash2(i, 14, 9), off: hash2(i, 15, 9) }));
 
   let fol = null, rim = null, tmp = null, size = 0;
   const mod1 = (v, m) => ((v % m) + m) % m;
@@ -138,21 +138,24 @@
       chars[i] = g; ink[i * 3] = clamp(R_ / 255, 0, 1); ink[i * 3 + 1] = clamp(G_ / 255, 0, 1); ink[i * 3 + 2] = clamp(B_ / 255, 0, 1);
     }
 
-    // dust in the beams, and a few leaves drifting down (positions are plain functions of time: nothing to catch up)
-    const plot = (x, y, g, r, gg, b) => {
+    // Dust in the beams and a few leaves drifting down (positions are plain functions of time: nothing to catch up).
+    // Both only change the COLOUR of the cell and keep its glyph; a small glyph such as "." drawn over a dense "8" looks like a black hole.
+    const lighten = (x, y, r, g, b, k) => {
       const c = Math.floor(x * unit / CW), rr = Math.floor(y * rows);
       if (c < 0 || c >= cols || rr < 0 || rr >= rows) return;
-      const i = rr * cols + c; chars[i] = g; ink[i * 3] = clamp(r, 0, 1); ink[i * 3 + 1] = clamp(gg, 0, 1); ink[i * 3 + 2] = clamp(b, 0, 1);
+      const i = rr * cols + c;
+      if (chars[i] <= 0) chars[i] = gid("+");
+      ink[i * 3] = clamp(ink[i * 3] * (1 - k) + r * k, 0, 1); ink[i * 3 + 1] = clamp(ink[i * 3 + 1] * (1 - k) + g * k, 0, 1); ink[i * 3 + 2] = clamp(ink[i * 3 + 2] * (1 - k) + b * k, 0, 1);
     };
     for (const m of MOTES) {
       const y = mod1(m.by - m.vy * t, 1), x = m.bx * aw + m.sw * Math.sin(t * 0.4 + m.ph) * 3;
       const b = clamp(0.12 + 1.6 * shaft(x, y, sx, sy, t), 0, 1) * (0.6 + 0.4 * Math.sin(t * 1.3 + m.ph));
-      if (b > 0.14) plot(x, y, b > 0.6 ? gid("*") : gid("."), 1.0 * b, 0.93 * b, 0.72 * b);
+      if (b > 0.14) lighten(x, y, 1.0, 0.95, 0.78, 0.65 * b);
     }
     for (const lf of LEAVES) {
       const y = mod1(lf.off + lf.vy * t, 1.2) - 0.1, x = (lf.bx * aw + lf.sw * Math.sin(t * 0.5 + lf.ph) * 2.2 + aw) % aw;
       const fade = sstep(-0.05, 0.1, y) * (1 - sstep(0.85, 1.05, y));
-      if (fade > 0.05) plot(x, y, lf.g, 0.66 * fade, 0.78 * fade, 0.33 * fade);
+      if (fade > 0.05) lighten(x, y, 0.62, 0.74, 0.28, 0.75 * fade);                  // a soft olive speck, not a dark one
     }
   }
 
