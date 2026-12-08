@@ -106,11 +106,12 @@
     <h2>ANIMATION</h2>
     <p><strong>"Clownfish &amp; anemone"</strong> from ASCII Lab, by Aleksandr Sapozhkov (<a href="https://www.instagram.com/ascii.lab/" target="_blank" rel="noopener">@ascii.lab</a>).</p>
     <p>The scene here is a JavaScript port of the original Python renderer, used under the MIT License (copyright 2026 Aleksandr Sapozhkov). The original composition was inspired by a photo by Nhobgood (Wikimedia Commons).</p>
+    <p>The <strong>canopy</strong> scene is inspired by ASCII Lab's "Bird in the Canopy" (forest crowns, sun glare, light shafts through mist). It is a new lightweight implementation, written from scratch: no code copied, and the bird is left out.</p>
     <h2>ORIGINAL SOURCE</h2>
     <p><a href="https://github.com/sapozhkov/ascii-lab-public" target="_blank" rel="noopener">https://github.com/sapozhkov/ascii-lab-public</a></p>
     <p><a href="https://sapozhkov.github.io/ascii-lab-public/01-clownfish/" target="_blank" rel="noopener">https://sapozhkov.github.io/ascii-lab-public/01-clownfish/</a></p>
     <h2 class="keys">KEYS</h2>
-    <p class="keys"><kbd>space</kbd> start / pause &nbsp; <kbd>r</kbd> reset &nbsp; <kbd>s</kbd> skip &nbsp; <kbd>esc</kbd><kbd>esc</kbd> setup &nbsp; <kbd>f</kbd> fullscreen &nbsp; <kbd>t</kbd> clock font &nbsp; <kbd>[</kbd><kbd>]</kbd> scene speed &nbsp; <kbd>e</kbd> eco (15 fps) &nbsp; <kbd>h</kbd> hud &nbsp; <kbd>g</kbd> glow &nbsp; <kbd>a</kbd> about</p>
+    <p class="keys"><kbd>space</kbd> start / pause &nbsp; <kbd>r</kbd> reset &nbsp; <kbd>s</kbd> skip &nbsp; <kbd>esc</kbd><kbd>esc</kbd> setup &nbsp; <kbd>f</kbd> fullscreen &nbsp; <kbd>c</kbd> scene &nbsp; <kbd>t</kbd> clock font &nbsp; <kbd>[</kbd><kbd>]</kbd> scene speed &nbsp; <kbd>e</kbd> eco (15 fps) &nbsp; <kbd>h</kbd> hud &nbsp; <kbd>g</kbd> glow &nbsp; <kbd>a</kbd> about</p>
     <p>The timer keeps running while this window is open.</p>
     <div class="links"><button id="closeAbout" type="button">close</button></div>
   </section>
@@ -120,6 +121,7 @@
   <button id="bPrimary" type="button">start</button>
   <button id="bReset" type="button">reset</button>
   <button id="bSkip" type="button">skip</button>
+  <button id="bScene" type="button">scene</button>
   <button id="bFont" type="button">font</button>
   <button id="bAbout" type="button">about</button>
   <button id="bFull" type="button">full</button>
@@ -132,6 +134,7 @@
 <script src="src/scene/anemone.js"></script>
 <script src="src/scene/reef.js"></script>
 <script src="src/scene/render.js"></script>
+<script src="src/scene/canopy.js"></script>
 <script src="src/timer/timer.js"></script>
 <script src="src/ui/overlay.js"></script>
 <script src="src/ui/panel.js"></script>

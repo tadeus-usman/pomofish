@@ -9,7 +9,7 @@
   const touch = matchMedia("(pointer: coarse)").matches;          // phones / tablets: show buttons, no key hints
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const MENU = Aq.overlay.MENU;
-  const DEFAULTS = { focusMin: 25, sessions: 4, breakMin: 5, font: "pixel" };
+  const DEFAULTS = { scene: "aquarium", focusMin: 25, sessions: 4, breakMin: 5, font: "pixel" };
   const DIM = { setup: 0.7, running_focus: 1.0, paused: 0.8, running_break: 0.75, idle: 0.6, done: 0.6 };   // scene brightness per state
 
   let hudOn = !touch, bloomOn = true, eco = false;               // eco: 15 fps instead of 30 (cooler PC for an always-on screen)
@@ -66,6 +66,7 @@
     const m = MENU[ri], i = m.opts.indexOf(settings[m.key]);
     setOption(m.key, m.opts[Math.max(0, Math.min(m.opts.length - 1, i + dir))], ri);
   }
+  function cycleScene() { const o = MENU.find((q) => q.key === "scene").opts; setOption("scene", o[(o.indexOf(settings.scene) + 1) % o.length]); }
   function cycleFont() { const o = MENU.find((q) => q.key === "font").opts; setOption("font", o[(o.indexOf(settings.font) + 1) % o.length]); }
   function toggle() {
     if (mode !== "run") return;
@@ -79,7 +80,7 @@
   const actions = {
     setOption, start: startSession, about: (open) => { aboutOpen = open; refresh(); },
     toggle, reset: () => { if (engine) { engine.reset(Date.now()); persist(); } }, skip: () => { if (engine) { engine.skip(Date.now()); persist(); } },
-    font: cycleFont, exit: exitSession,
+    font: cycleFont, scene: cycleScene, exit: exitSession,
     fullscreen: () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); },
   };
 
@@ -118,7 +119,7 @@
     acc = 0; clock += dt;
     const t0 = performance.now(), wall = Date.now();
 
-    Aq.render.grid(clock);
+    (settings.scene === "canopy" ? Aq.canopy : Aq.render).grid(clock);
     const snap = mode === "run" ? engine.snapshot(wall) : null;
     dim += (dimTarget(snap) - dim) * Math.min(1, real * 1.5);                    // light changes over ~2 s
     Aq.render.dim(dim);
@@ -141,7 +142,7 @@
     frames++; if (now - fpsT > 1000) { fpsShown = frames; frames = 0; fpsT = now; }
     if (hudOn) {                                              // tiny technical readout, top-right (the bottom belongs to the control bar)
       const st = Aq.swimmer(clock);
-      const full = `tail ${(st.hz * speed).toFixed(1)} Hz   speed ${(st.speed * speed).toFixed(2)}   chars ${Aq.render.count()}   ${fpsShown} fps  ${ms.toFixed(0)} ms   scene x${speed.toFixed(1)}   ${eco ? "eco" : "full"}   awake ${wakeLock ? "on" : "off"}`;
+      const full = settings.scene === "canopy" ? `canopy   chars ${Aq.render.count()}   ${fpsShown} fps  ${ms.toFixed(0)} ms   scene x${speed.toFixed(1)}   ${eco ? "eco" : "full"}   awake ${wakeLock ? "on" : "off"}` : `tail ${(st.hz * speed).toFixed(1)} Hz   speed ${(st.speed * speed).toFixed(2)}   chars ${Aq.render.count()}   ${fpsShown} fps  ${ms.toFixed(0)} ms   scene x${speed.toFixed(1)}   ${eco ? "eco" : "full"}   awake ${wakeLock ? "on" : "off"}`;
       const short = `${fpsShown} fps   ${eco ? "eco" : "full"}   awake ${wakeLock ? "on" : "off"}`;
       const room = canvas.width - Aq.R.CW * 4;
       ctx.fillStyle = HUD; ctx.textAlign = "right";
@@ -175,6 +176,7 @@
     }
     if (k === "a" || k === "A") { aboutOpen = true; refresh(); return; }
     if (k === "t" || k === "T") { cycleFont(); return; }
+    if (k === "c" || k === "C") { cycleScene(); return; }
     if (k === "e" || k === "E") { eco = !eco; save(); return; }
     if (mode === "setup") {
       if (k === "ArrowUp") { row = Math.max(0, row - 1); refresh(); }

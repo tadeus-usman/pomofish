@@ -25,6 +25,7 @@ Pomodoro yang berjalan di **monitor kedua** sebagai tampilan ambient seperti scr
   - Di perangkat sentuh: bilah tombol selalu tampil saat menunggu, HUD teknis disembunyikan, petunjuk tombol keyboard diganti "tap [ start ]". `exit` butuh dua ketukan.
   - PWA: `manifest.webmanifest`, `service-worker.js` (network-first, cache fallback, jalan offline), ikon = satu frame adegan asli (ikan badut di depan anemon) yang dirender oleh `tools/icon.html`, tombol "install app".
   - Catatan: ponsel tidak bisa membuka `localhost` komputer; untuk dipakai di ponsel, host lewat https (mis. GitHub Pages). Tanpa https tidak ada install/offline/wake lock.
+- **Pilihan adegan (baru):** baris "Scene" di layar setup, tombol `scene` di bilah, dan tombol `C` saat sesi. Dua adegan: `aquarium` (ikan badut) dan `canopy` (suasana di bawah pohon, tanpa burung). Canopy ditulis dari nol (`src/scene/canopy.js`, medan noise: tajuk, celah matahari tak beraturan, silau, berkas cahaya, kabut, batang pohon ramping, debu dan daun jatuh), terinspirasi "Bird in the Canopy" ASCII Lab tanpa menyalin kode. Ringan: ±10 ms per frame di browser tes (akuarium ±34 ms). Ide lanjutan yang belum dikerjakan: adegan berbeda per fase (fokus/istirahat), rotasi otomatis tiap sesi, adegan lain dari galeri.
 - **Tombol:** Spasi mulai/jeda/lanjut, R reset fase, S lewati, Esc dua kali kembali ke setup, F layar penuh, H HUD, G glow.
 
 ## 1. Yang terlihat di referensi

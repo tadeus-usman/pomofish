@@ -25,6 +25,7 @@
   };
 
   const MENU = [
+    { key: "scene", label: "Scene", opts: ["aquarium", "canopy"] },
     { key: "focusMin", label: "Focus length (min)", opts: [15, 25, 45, 60] },
     { key: "sessions", label: "Sessions", opts: [1, 2, 3, 4, 6, 8] },
     { key: "breakMin", label: "Break length (min)", opts: [3, 5, 10] },

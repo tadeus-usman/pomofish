@@ -209,7 +209,9 @@
     // advance the physics clock to time T (seconds), then build the smooth arm curves
     at(T) {
       if (this.n === 0) { this.xPrev = Float64Array.from(this.x); }
-      while (this.n < Math.round(T / STEP) + WARM) this.step();
+      const target = Math.round(T / STEP) + WARM;
+      if (target - this.n > 900) this.n = target - WARM;            // away for a while (e.g. canopy scene): resume, do not catch up
+      while (this.n < target) this.step();
       const x = this.x;
       const line = this.line, lglow = this.lglow;
       for (let i = 0; i < ARMS; i++) {

@@ -24,7 +24,7 @@
     $("closeAbout").addEventListener("click", () => A.about(false));
     const bind = (id, fn) => $(id).addEventListener("click", (e) => { fn(); e.currentTarget.blur(); });
     bind("bPrimary", () => A.toggle()); bind("bReset", () => A.reset()); bind("bSkip", () => A.skip());
-    bind("bFont", () => A.font()); bind("bAbout", () => A.about(true)); bind("bFull", () => A.fullscreen()); bind("bExit", () => A.exit());
+    bind("bScene", () => A.scene()); bind("bFont", () => A.font()); bind("bAbout", () => A.about(true)); bind("bFull", () => A.fullscreen()); bind("bExit", () => A.exit());
     if (!document.fullscreenEnabled) $("bFull").hidden = true;
   }
 
@@ -45,13 +45,13 @@
 
   // control bar: visible on touch (always when waiting) and whenever there was recent input.
   // On desktop every button also shows its key, so the bar doubles as the key legend.
-  const KEYS = { bPrimary: "space", bReset: "r", bSkip: "s", bFont: "t", bAbout: "a", bFull: "f", bExit: "esc esc" };
+  const KEYS = { bPrimary: "space", bReset: "r", bSkip: "s", bScene: "c", bFont: "t", bAbout: "a", bFull: "f", bExit: "esc esc" };
   function syncBar(b) {
     const key = JSON.stringify(b);
     if (key === lastBar) return;
     lastBar = key;
     $("bar").classList.toggle("show", b.show);
-    const labels = { bPrimary: b.primary, bReset: "reset", bSkip: "skip", bFont: "font", bAbout: "about", bFull: "full", bExit: b.exit };
+    const labels = { bPrimary: b.primary, bReset: "reset", bSkip: "skip", bScene: "scene", bFont: "font", bAbout: "about", bFull: "full", bExit: b.exit };
     for (const id in labels) {
       const el = $(id);
       el.textContent = labels[id];                                  // fixed strings only
